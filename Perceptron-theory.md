@@ -9,6 +9,7 @@ comments: true
 
 <!-- more -->
 
+
 追根溯源，Perceptron是**Rosenblatt**于1957年提出，它是**神经网络**和**支持向量机**的基础，我们称之为”感知器“，或”感知机“。在机器学习理论中，**感知机**（perceptron）属于二分类方法，构造的模型属于线性分类模型，同时它也是监督学习算法的一种，其输入为样本实例的特征向量，输出为样本实例的类别label（取+1/-1或0/1）。感知机对应于在输入空间中将样本空间划分为两类的分离超平面，它旨在求出该超平面。为了求得此超平面，进一步引入了基于误分类的损失函数，并利用梯度下降法对损失函数进行最优化。感知机的学习算法具有简单而易于实现的优点。感知机预测则是用学习得到的感知机模型对新的样本实例进行预测的，属于判别式模型。
 
 ## **定义**
@@ -24,7 +25,7 @@ $$\sum_{i=1}^m w_i x_i= w_1x_1+w_2x_2+...+w_nx_n$$
 **sign**为符号函数，公式如下：
 
 $$
-f(z) = \begin{cases}+1 & \text{if } z  >= 0\\-1 & else\end{cases}
+f(z) = \begin{cases}+1 & \text{if } z  > 0\\-1 & else\end{cases}
 $$
 
 
@@ -113,7 +114,7 @@ $$b :=  b + \eta y_i$$
 ![这里写图片描述](http://img.blog.csdn.net/20151005182955041)
 </center>
 
-<font color="red">**由于上图采取的损失函数不同，所以权值的变化式子有点区别，不过思想都是一样的。**</font>
+<font color="red">**由于上图采取的激活函数是正样本为1、负样本为0，所以权值的变化式子有点区别，不过思想都是一样的。**</font>
 
 算法描述如下：
 
@@ -200,6 +201,62 @@ $$f(x) = sign(x_{(1)}+x^{(2)}-3)$$
 
 即我们所求的感知机模型。
 
+## 源码实现
+
+下面是感知器类的实现，详情请看注释。
+
+```
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Jan 29 09:20:04 2018
+
+@author: liudiwei
+"""
+
+class Perceptron(object):
+    def __init__(self, input_num, activation_func):
+        """init parameter
+        activation_func: this is a function of activation
+        input_num: number of sample
+        """
+        self.activation_func = activation_func
+        self.weights = [0.0 for _ in range(input_num)]
+        self.bias = 0.0           
+    
+    def train(self, input_vecs, labels, iteration, rate):
+        """training model
+        input_vec: input vetcor, a 2-D list
+        labels: class label list
+        iteration: 
+        rate: learning rate
+        """
+        for i in range(iteration):
+            self._one_iteration(input_vecs, labels, rate)
+            
+    def _one_iteration(self, input_vecs, labels, rate):
+        """training model on input_vecs dataset"""
+        samples = zip(input_vecs, labels)
+        for (input_vec, class_label) in samples:
+            output_val = self.predict(input_vec)
+            self._update_weights(input_vec, output_val, class_label, rate)
+
+    def _update_weights(self, input_vec, output_val, class_label, rate):
+        """update weights for each iteration"""
+        delta = class_label - output_val
+        self.weights = map(lambda (x, w): w + rate * delta * x, 
+                           zip(input_vec, self.weights))
+        self.bias += rate * delta
+    
+    def __to_string__(self):
+        return 'weights\t: %s\nbias\t: %f\n' % (self.weights, self.bias)
+        
+    def predict(self, input_vec):
+        """input input_vec and return a prediction value"""
+        return self.activation_func(
+            reduce(lambda a, b: a + b,
+                    map(lambda (x, w): x * w, zip(input_vec, self.weights)),
+                    0.0) + self.bias)
+```
 
 ## **小结**
 
@@ -210,4 +267,3 @@ $$f(x) = sign(x_{(1)}+x^{(2)}-3)$$
 [1] 统计学习方法， 李航 著
 [2] Wikiwand之Perceptron http://www.wikiwand.com/en/Perceptron
 [3] Wikipedia https://en.wikipedia.org/wiki/Machine_learning
-
