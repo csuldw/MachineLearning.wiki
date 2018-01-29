@@ -1,10 +1,3 @@
----
-layout: post
-title: "Perceptron - 原理与实现"
-date: 2018-01-27 22:22:22
-comments: true
----
-
 回顾了下以前的博文，发现自己CSDN博客里面有的博文没有同步到这里来。出于温故知新的目的，打算将perception引入至此，并在原来的基础上稍作更改，下面请看正文。
 
 <!-- more -->
